@@ -4,7 +4,7 @@ from typing import TypeAlias
 ServerData: TypeAlias = dict[str, str | None]
 ServerDict: TypeAlias = dict[str, ServerData]
 
-SERVERS = {"web1", "web2", "db1"}
+SERVERS = ["web1", "web2", "db1"]
 
 
 #Server initialization function

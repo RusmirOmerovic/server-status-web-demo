@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+from ipaddress import IPv4Address, AddressValueError
 
 from app.core import (
     get_servers, 
@@ -17,6 +18,28 @@ class ServerCreate(BaseModel):
     ip: str
     os: str
     role: str
+    @field_validator("server_name", "os", "role")
+    @classmethod
+    def validate_non_empty(cls, value: str) -> str:
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Value cannot be empty or whitespace.")
+
+        
+        return value
+
+    
+    @field_validator("ip")
+    @classmethod
+    def validate_ip(cls, value: str) -> str:
+        try:
+            IPv4Address(value)
+        except AddressValueError:
+            raise ValueError("Invalid IPv4 address.")
+
+
+        return value
 
 class ServerUpdate(BaseModel):
     ip: str | None = None
