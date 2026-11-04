@@ -28,6 +28,13 @@ server_store = init_servers(SERVERS)
 def get_servers() -> ServerDict:
     return server_store
 
+# demo-reset function to reset the server store to its initial state
+def reset_server_store() -> ServerDict:
+    server_store.clear()
+    server_store.update(init_servers(SERVERS))
+
+    return server_store
+
 # add a new server to the server store
 def add_server(
         server_name: str,

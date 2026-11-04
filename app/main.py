@@ -8,11 +8,13 @@ from app.core import (
     update_server, 
     toggle_status,
     remove_server,
+    reset_server_store,
 )
 
 app = FastAPI()
 
-# Datenmodelle für Server
+# Data models for server information
+# PATCH/Server with validation of inputs
 class ServerCreate(BaseModel):
     server_name: str
     ip: str
@@ -41,15 +43,44 @@ class ServerCreate(BaseModel):
 
         return value
 
+    
+# PATCH/Server with validation of optional or single inputs
 class ServerUpdate(BaseModel):
     ip: str | None = None
     os: str | None = None
     role: str | None = None
 
+    @field_validator("os", "role")
+    @classmethod
+    def validate_optional_non_empty(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+    
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Value cannot be empty or whitespace.")
+
+        return value
+
+    @field_validator("ip")
+    @classmethod
+    def validate_optional_ip(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+
+        try:
+            IPv4Address(value)
+        except AddressValueError:
+            raise ValueError("Invalid IPv4 address.")
+
+        return value
+
+
 # Startpoint for the FastAPI application
 @app.get("/")
 def root():
-    return {"status": "Server Status API running"}
+    return {"status": "Server Status API running successfully"}
 
 
 # ENDPOINTS 
@@ -129,4 +160,14 @@ def delete_server(server_name: str):
 
     return {
         "message": f"Server '{server_name}' deleted successfully."
+    }
+
+# DEMO-RESET endpoint to reset the server store to its initial state
+@app.post("/demo/reset")
+def reset_demo():
+    servers = reset_server_store()
+
+    return {
+        "message": "Demo state reset successfully.",
+        "servers": servers,
     }
