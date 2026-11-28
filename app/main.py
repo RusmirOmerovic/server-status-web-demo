@@ -13,7 +13,9 @@ from app.core import (
 
 app = FastAPI()
 
-# Data models for server information
+#--------------------------------------------------------------
+# Data models for server information - PYDANTIC CLASSES
+#--------------------------------------------------------------
 # PATCH/Server with validation of inputs
 class ServerCreate(BaseModel):
     server_name: str
@@ -39,8 +41,7 @@ class ServerCreate(BaseModel):
             IPv4Address(value)
         except AddressValueError:
             raise ValueError("Invalid IPv4 address.")
-
-
+        
         return value
 
     
@@ -75,22 +76,52 @@ class ServerUpdate(BaseModel):
             raise ValueError("Invalid IPv4 address.")
 
         return value
+    
+# Response model for API health status
+class HealthResponse(BaseModel):
+    status: str
 
+# Response model for server information
+class ServerResponse(BaseModel):
+    status: str
+    ip: str | None
+    os: str | None
+    role: str | None
+
+# Response model for successful server operations (create, update, toggle)
+class ServerOperationsResponse(BaseModel):
+    message: str
+    server: ServerResponse  
+
+# Response model for successful server deletion
+class ServerDeleteResponse(BaseModel):
+    message: str
+
+# Response model for resetting the server store to its initial state
+class DemoResetResponse(BaseModel):
+    message: str
+    servers: dict[str, ServerResponse]
+
+# Response model for error messages
+class ErrorResponse(BaseModel):
+    detail: str
+#----------------FASTAPI-----------------------
 
 # Startpoint for the FastAPI application
-@app.get("/")
+@app.get("/", response_model=HealthResponse)
 def root():
     return {"status": "Server Status API running successfully"}
 
 
-# ENDPOINTS 
+# ENDPOINTS FastAPI for server management
 # GET endpoint to retrieve the server status
-@app.get("/servers")
+@app.get("/servers", response_model=dict[str, ServerResponse])
 def read_servers():
     return get_servers()
 
 # POST endpoint to create a new server
-@app.post("/servers", status_code=201)
+@app.post("/servers", status_code=201, response_model=ServerOperationsResponse, 
+          responses={409: {"model": ErrorResponse, "description": "Server already exists"}})
 def create_server(server: ServerCreate):
     created = add_server(
         server.server_name,
@@ -111,7 +142,8 @@ def create_server(server: ServerCreate):
     }
 
 # PATCH endpoint to update an existing server
-@app.patch("/servers/{server_name}")
+@app.patch("/servers/{server_name}", response_model=ServerOperationsResponse,
+           responses={404: {"model": ErrorResponse, "description": "Server not found"}})
 def patch_server(server_name: str, server: ServerUpdate):
     updated = update_server(
         server_name,
@@ -132,7 +164,8 @@ def patch_server(server_name: str, server: ServerUpdate):
     }
 
 # POST endpoint to toggle the status of a server
-@app.post("/servers/{server_name}/toggle")
+@app.post("/servers/{server_name}/toggle", response_model=ServerOperationsResponse, 
+          responses={404: {"model": ErrorResponse, "description": "Server not found"}})
 def toggle_server_status(server_name: str):
     toggled = toggle_status(server_name)
 
@@ -148,7 +181,8 @@ def toggle_server_status(server_name: str):
     }
 
 # DELETE endpoint to remove a server
-@app.delete("/servers/{server_name}")
+@app.delete("/servers/{server_name}", response_model=ServerDeleteResponse,
+            responses={404: {"model": ErrorResponse, "description": "Server not found"}})
 def delete_server(server_name: str):
     removed = remove_server(server_name)
 
@@ -163,7 +197,7 @@ def delete_server(server_name: str):
     }
 
 # DEMO-RESET endpoint to reset the server store to its initial state
-@app.post("/demo/reset")
+@app.post("/demo/reset", response_model=DemoResetResponse)
 def reset_demo():
     servers = reset_server_store()
 
