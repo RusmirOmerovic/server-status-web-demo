@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Status Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Server Status Management</h1>
+    <p>Interactive Server Management Demo</p>
+    <button id="load-servers">Load Servers</button>
+    <pre id="output">Waiting for input...</pre>
+    <table>
+        <thead>
+            <tr>
+                <th>Server</th>
+                <th>Status</th>
+                <th>IP</th>
+                <th>OS</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody id="server-table-body">
+            <!-- Server rows will be dynamically inserted here -->
+        </tbody>
+    </table>
+
+    
+    <script src="script.js"></script>
+</body>
+</html>

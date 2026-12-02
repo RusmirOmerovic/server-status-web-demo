@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, field_validator
 from ipaddress import IPv4Address, AddressValueError
-
+from fastapi.staticfiles import StaticFiles
 from app.core import (
     get_servers, 
     add_server, 
@@ -205,3 +205,10 @@ def reset_demo():
         "message": "Demo state reset successfully.",
         "servers": servers,
     }
+
+# Mount the frontend static files for the demo
+app.mount(
+    "/demo",
+    StaticFiles(directory="frontend", html=True),
+    name="demo",
+)
