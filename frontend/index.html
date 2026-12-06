@@ -26,7 +26,19 @@
         </tbody>
     </table>
 
-    
+    <!-- Create an input form for adding new servers -->
+    <h2>Add New Server</h2>
+    <form id="add-server-form">
+        <label for="server-name">Server Name:</label>
+        <input type="text" id="server-name" name="server-name" required>
+        <label for="server-ip">IP Address:</label>
+        <input type="text" id="server-ip" name="server-ip" required>
+        <label for="server-os">Operating System:</label>
+        <input type="text" id="server-os" name="server-os" required>
+        <label for="server-role">Role:</label>
+        <input type="text" id="server-role" name="server-role" required>
+        <button type="submit">Add Server</button>
+    </form>
     <script src="script.js"></script>
 </body>
 </html>
