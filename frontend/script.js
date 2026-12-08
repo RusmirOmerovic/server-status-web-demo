@@ -3,7 +3,32 @@ const button = document.getElementById("load-servers");
 const output = document.getElementById("output");
 const tableBody = document.getElementById("server-table-body");
 const addServerForm = document.getElementById("add-server-form");
-// Handle the Load Servers button click
+
+// FUNCTIONS
+
+// Send an HTTP POST request to the backend and add a new server
+async function addServer(serverData) {
+  const url = "/servers";
+  const options = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(serverData),
+  };
+  try {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+      throw new Error(`ERROR! Response status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log(result);
+  } catch (error) {
+    console.error(error.message);
+  }
+}
+
+// LOADING SERVERS EVENTLISTENER
+
 button.addEventListener("click", async function () {
   try {
     // Send an HTTP GET request to the backend
@@ -56,8 +81,8 @@ button.addEventListener("click", async function () {
   }
 });
 
-// Handle the Add Server form submission
-addServerForm.addEventListener("submit", function (event) {
+// ADDING SERVER SUBMIT
+addServerForm.addEventListener("submit", async function (event) {
   event.preventDefault();
 
   console.log("Form submitted!");
@@ -75,12 +100,15 @@ addServerForm.addEventListener("submit", function (event) {
   console.log("Server Role:", serverRole);
 
   // Prepare request data for the backend
+
   const serverData = {
     server_name: serverName,
     ip: serverIp,
     os: serverOs,
     role: serverRole,
   };
+
   // Show the object in the console for debugging
   console.log(serverData);
+  await addServer(serverData);
 });
