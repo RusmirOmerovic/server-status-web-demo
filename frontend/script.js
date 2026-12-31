@@ -4,32 +4,12 @@ const output = document.getElementById("output");
 const tableBody = document.getElementById("server-table-body");
 const addServerForm = document.getElementById("add-server-form");
 
+//############
 // FUNCTIONS
+//############
 
-// Send an HTTP POST request to the backend and add a new server
-async function addServer(serverData) {
-  const url = "/servers";
-  const options = {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(serverData),
-  };
-  try {
-    const response = await fetch(url, options);
-    if (!response.ok) {
-      throw new Error(`ERROR! Response status: ${response.status}`);
-    }
-
-    const result = await response.json();
-    console.log(result);
-  } catch (error) {
-    console.error(error.message);
-  }
-}
-
-// LOADING SERVERS EVENTLISTENER
-
-button.addEventListener("click", async function () {
+// Getting Server list
+async function loadServers() {
   try {
     // Send an HTTP GET request to the backend
     const response = await fetch("/servers");
@@ -75,10 +55,50 @@ button.addEventListener("click", async function () {
 
     // Display formatted JSON for debugging
     output.textContent = JSON.stringify(servers, null, 2);
+    return true;
   } catch (error) {
     console.error("Error loading servers:", error);
     output.textContent = "Error loading servers: " + error.message;
+    return false;
   }
+}
+
+// Send an HTTP POST request to the backend and ADD a new server
+async function addServer(serverData) {
+  const url = "/servers";
+  const options = {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(serverData),
+  };
+  try {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+      throw new Error(`ERROR! Response status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log(result);
+    addServerForm.reset();
+    const refreshed = await loadServers();
+    if (refreshed) {
+      output.textContent = "Server successfully created!";
+    } else {
+      output.textContent = "Server created, but table refresh failed.";
+    }
+  } catch (error) {
+    output.textContent = "Error creating server: " + error.message;
+    console.error(error.message);
+  }
+}
+
+//#######################
+// EVENT LISTENERS
+//#######################
+
+// GET Servers
+button.addEventListener("click", async function () {
+  await loadServers();
 });
 
 // ADDING SERVER SUBMIT
